@@ -3,9 +3,11 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import MainLayout from './layouts/MainLayout';
-//import Login from './pages/auth/Login';
+import Login from './pages/auth/Login';
 import Homepage from './pages/HomePage';
-import meetingRegister from './pages/MeetingRegister';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword';
+import ProfilePage from './pages/ProfilePage';
 
 const router = createBrowserRouter([
   {
@@ -16,9 +18,22 @@ const router = createBrowserRouter([
         element: <Homepage />,
       },
       {
-        path: "/register",
-        element: <meetingRegister />,
+        path: "/login",
+        element: <Login />,
       },
+      {
+        path: "/forgot-password",
+        element: <ForgotPassword />,
+      },
+      {
+        path: "/reset-password",
+        element: <ResetPassword />,
+      },
+      {
+        path: "/profile",
+        element: <ProfilePage />,
+      }
+      
     ]
   }
 ]);

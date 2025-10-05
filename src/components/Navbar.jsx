@@ -10,12 +10,12 @@ const Navbar = () => {
     ];
 
         const loginItems = [
-        { label: 'Thông tin tài khoản', link: 'https://twitter.com' },
-        { label: 'Đăng xuất', link: 'https://github.com' }
+        { label: 'Thông tin tài khoản', link: '/profile' },
+        { label: 'Đăng xuất', link: '/login' }
     ];
 
     return (
-        <div className={`fixed top-0 left-0 right-0 h-screen flex items-center justify-between px-4 shadow ${isMenuOpen ? 'w-screen' : 'w-0'}`}>
+        <div className={`fixed top-0 left-0 right-0 h-screen flex items-center justify-between px-4 shadow z-50 ${isMenuOpen ? 'w-screen' : 'w-0'}`}>
             <StaggeredMenu
                 position="left"
                 items={menuItems}

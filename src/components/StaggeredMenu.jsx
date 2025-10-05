@@ -1,5 +1,6 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { Link } from "react-router-dom";
 
 export const StaggeredMenu = ({
   position = 'left',
@@ -311,7 +312,7 @@ export const StaggeredMenu = ({
 
   return (
     <div
-      className={`sm-scope z-40 ${isFixed ? 'fixed top-0 left-0 w-screen h-screen overflow-hidden' : 'w-full h-full'}`}
+      className={`sm-scope z-[9999] ${isFixed ? 'fixed top-0 left-0 w-screen h-screen overflow-hidden' : 'w-full h-full'}`}
     >
       <div
         className={(className ? className + ' ' : '') + 'staggered-menu-wrapper relative w-full h-full'}
@@ -402,26 +403,15 @@ export const StaggeredMenu = ({
               {items && items.length ? (
                 items.map((it, idx) => (
                     <li className="sm-panel-itemWrap relative overflow-hidden leading-none flex items-center gap-2" key={it.label + idx}>
-                        <a
+                        <Link to={it.link}
                             className="sm-panel-item relative text-black font-semibold text-[4rem] cursor-pointer leading-none tracking-[-2px] uppercase transition-[background,color] duration-150 ease-linear inline-block no-underline pr-[1.4em]"
-                            href={it.link}
                             aria-label={it.ariaLabel}
                             data-index={idx + 1}
                         >
                             <span className="sm-panel-itemLabel inline-block [transform-origin:50%_100%] will-change-transform">
                                 {it.label}
                             </span>
-                        </a>
-
-                        {/* Nút + chỉ hiện cho "Danh sách lịch họp" */}
-                        {it.label === 'Danh sách lịch họp' && (
-                        <button
-                            className="text-white bg-blue-500 rounded-full w-8 h-8 flex items-center justify-center hover:bg-blue-600 transition"
-                            onClick={() => alert('Thêm lịch họp')}
-                        >
-                            +
-                        </button>
-                        )}
+                        </Link>
                     </li>
                 ))
               ) : (
@@ -444,14 +434,11 @@ export const StaggeredMenu = ({
                 >
                   {socialItems.map((s, i) => (
                     <li key={s.label + i} className="sm-socials-item">
-                      <a
-                        href={s.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <Link to={s.link}
                         className="sm-socials-link text-[1.2rem] font-medium text-[#111] no-underline relative inline-block py-[2px] transition-[color,opacity] duration-300 ease-linear"
                       >
                         {s.label}
-                      </a>
+                      </Link>
                     </li>
                   ))}
                 </ul>
