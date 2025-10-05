@@ -1,0 +1,107 @@
+- Công nghệ và thiết lập
+    - React 18.
+    - Tailwind CSS 3.4. Cấu hình content quét: ./index.html và ./src//*.{js,jsx,ts,tsx}.
+    - React Router v6 cho điều hướng client-side.
+    - Không dùng UI kit nặng. Icon có thể dùng Heroicons hoặc emoji thuần.
+- Bố cục tổng thể
+    - Top bar cố định trên cùng:
+        - Bên trái: logo hoặc tên “Meeting Scheduler”.
+        - Ở giữa: ô tìm kiếm nhỏ tùy chọn.
+        - Bên phải: khu vực xác thực người dùng. Khi chưa đăng nhập, hiển thị nút “Đăng nhập” nằm ở góc phải trên cùng. Khi đã đăng nhập, hiển thị avatar + menu người dùng.
+    - Sidebar dashboard cố định bên trái:
+        - Rộng ~280px trên desktop. Có viền phải mảnh.
+        - Trên mobile, sidebar là off-canvas, mở bằng nút menu ở top bar.
+    - Khu vực nội dung chính ở bên phải sidebar, có vùng cuộn riêng, nền xám nhạt, padding 16px.
+- Điều hướng và trang
+    - Route mặc định / điều hướng về /dashboard.
+    - Sidebar chứa các mục:
+        - Tổng quan → /dashboard
+        - Lịch → /calendar
+        - Cuộc họp → /meetings
+        - Nhóm “Nâng cao” (có thể là label hoặc toggle): “Khung giờ rảnh”, “Cài đặt” (placeholder).
+    - Tất cả item có trạng thái active rõ ràng, dùng aria-current="page" hoặc logic tương đương.
+- Màn hình và chức năng cốt lõi
+    - Trang “Tổng quan” (/dashboard):
+        - Card thống kê: số cuộc họp hôm nay, tuần này, thông báo gần đây.
+        - Danh sách “Sắp diễn ra” tối thiểu 2 mục demo.
+    - Trang “Lịch” (/calendar):
+        - Chế độ Tuần mặc định. Có nút chuyển Tuần/Tháng, Tháng có thể là placeholder.
+        - Lưới thời gian 08:00–18:00, cột Thứ 2–Chủ nhật.
+        - Click vào một ô thời gian mở modal “Tạo cuộc họp” với form các trường cơ bản: Tiêu đề, Mô tả, Người tham dự (email), Bắt đầu, Kết thúc, Hình thức, Ghi chú. Cho phép mock nếu chưa triển khai đầy đủ.
+    - Trang “Cuộc họp” (/meetings):
+        - Danh sách các cuộc họp demo, có bộ lọc theo trạng thái và ô tìm theo tiêu đề.
+        - Mỗi item có tiêu đề, thời gian, badge trạng thái, nút “Sao chép link” và “Hủy” (mock).
+- Xác thực người dùng và giao diện liên quan
+    - Luồng cơ bản:
+        - Đăng nhập: mã nhân viênviên + mật khẩu, nút “Đăng nhập”, link “Quên mật khẩu?”, link “Đăng ký”.
+        - Quên mật khẩu: nhập email để gửi link reset (mock). Hiển thị toast hoặc alert thành công.
+        - Đổi mật khẩu: form yêu cầu Mật khẩu hiện tại, Mật khẩu mới, Nhập lại mật khẩu mới. Có kiểm tra trùng khớp và độ mạnh tối thiểu.
+    - UI cụ thể:
+        - Top bar: khi chưa đăng nhập, hiển thị nút “Đăng nhập” ở góc phải trên cùng. Khi đã đăng nhập, hiển thị avatar với menu:
+            - Hồ sơ
+            - Đổi mật khẩu
+            - Đăng xuất
+        - Trang Đăng nhập (/auth/login):
+            - Card giữa màn hình, form email, password, nút Đăng nhập và Quên mật khẩu.
+        - Trang Quên mật khẩu (/auth/forgot):
+            - Card giữa màn hình, form email, nút Gửi hướng dẫn.
+        - Trang Đổi mật khẩu (/auth/change-password):
+            - Card giữa màn hình, form currentPassword, newPassword, confirmNewPassword.
+    - Logic mock:
+        - Dùng hook useAuth lưu user vào localStorage.
+        - Mật khẩu có thể lưu tạm ở localStorage trong môi trường demo. Với đổi mật khẩu, kiểm tra currentPassword có khớp trước khi set newPassword.
+        - Trạng thái đăng nhập điều khiển nút ở top bar, bảo vệ một số route nếu muốn (tùy chọn).
+- Trải nghiệm, a11y và responsive
+    - Responsive:
+        - Desktop: sidebar luôn hiển thị.
+        - Mobile/Tablet: sidebar off-canvas, overlay khi mở. Nút menu ở top bar có aria-label rõ ràng.
+    - A11y:
+        - Focus ring rõ ràng cho input, button. Dùng aria-label cho icon button.
+        - Sử dụng role, aria-expanded cho vùng có thể mở rộng. aria-current cho nav active.
+    - i18n:
+        - Văn bản giao diện tiếng Việt. Định dạng thời gian 24h.
+    - Múi giờ:
+        - Lưu UTC, hiển thị theo timezone trình duyệt. Viết helper format theo vi-VN 24h.
+- Dữ liệu mẫu
+    - Tối thiểu 8–10 cuộc họp demo với nhiều trạng thái: Sắp diễn ra, Lên lịch, Đã hủy.
+    - 2–3 khung giờ rảnh demo.
+    - 1 tài khoản demo mặc định: mã nhân viên 31214102733121410273, password Demo@123 để thuận lợi kiểm thử.
+- Cấu trúc thư mục đề xuất
+    - src/
+        - main.jsx, App.jsx, index.css
+        - components/
+            - TopBar.jsx, Sidebar.jsx, CalendarWeek.jsx, MeetingFormModal.jsx, FormField.jsx, PasswordField.jsx
+        - pages/
+            - Dashboard.jsx, Calendar.jsx, Meetings.jsx
+            - auth/ Login.jsx, ForgotPassword.jsx, ChangePassword.jsx
+        - hooks/ useAuth.js
+        - lib/ date.js, validators.js, storage.js
+        - routes/ ProtectedRoute.jsx
+    - Router: BrowserRouter trong main.jsx, Routes trong App.jsx. Nhóm route /auth tách riêng.
+- Yêu cầu UI bắt buộc minh họa trong kết quả
+    - Layout tổng thể: TopBar có nút menu mobile, ô tìm kiếm nhỏ, và nút Đăng nhập ở góc phải. Sidebar trái có các NavLink chính và nhãn “Nâng cao”.
+    - Trang Login, Register, ForgotPassword, ChangePassword đều là card giữa màn hình với form đầy đủ, label rõ ràng, thông báo lỗi hợp lệ, và nút hành động nổi bật.
+    - Menu avatar sau đăng nhập có mục “Đổi mật khẩu” dẫn tới /auth/change-password.
+    - CalendarWeek.jsx dựng lưới tuần 08:00–18:00, 7 ngày, click cell mở modal tạo cuộc họp (mock).
+    - Meetings.jsx có bộ lọc trạng thái và ô tìm kiếm.
+    - useAuth.js hỗ trợ:
+        - login(email, password)
+        - register({name, email, password})
+        - requestPasswordReset(email) — mock
+        - changePassword(currentPassword, newPassword)
+        - logout()
+        - user state và isAuthenticated
+    - validators.js cung cấp validateEmail, validatePasswordStrength, confirmMatch.
+    - storage.js đóng gói localStorage get/set/remove có prefix.
+    - date.js có helper toLocal theo vi-VN 24h.
+- Tiêu chí hoàn thành
+    - Chạy dev server hiển thị UI đầy đủ: top bar + sidebar trái + nội dung.
+    - Nút “Đăng nhập” luôn ở góc phải trên cùng khi chưa đăng nhập. Sau đăng nhập, hiển thị avatar + menu.
+    - Các trang /auth/login, /auth/register, /auth/forgot, /auth/change-password hoạt động mock, có thông báo lỗi thân thiện.
+    - 3 trang chính /dashboard, /calendar, /meetings điều hướng không lỗi.
+    - Calendar tuần tương tác cơ bản. Modal tạo cuộc họp hiển thị và đóng được.
+    - A11y cơ bản đạt và responsive tốt ở 360px, 768px, 1280px.
+- Đầu ra mong muốn
+    - Toàn bộ mã khởi tạo dự án, cấu hình Tailwind 3.4, các component và trang nêu trên.
+    - Hướng dẫn chạy: cài phụ thuộc, npm run dev.
+    - Có tài khoản demo và dữ liệu demo như mô tả.
