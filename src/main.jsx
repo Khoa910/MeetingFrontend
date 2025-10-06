@@ -8,6 +8,7 @@ import Homepage from './pages/HomePage';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword';
 import ProfilePage from './pages/ProfilePage';
+import { AuthProvider } from './services/AuthContext';
 
 const router = createBrowserRouter([
   {
@@ -18,7 +19,7 @@ const router = createBrowserRouter([
         element: <Homepage />,
       },
       {
-        path: "/login",
+        path: "/sign-in",
         element: <Login />,
       },
       {
@@ -40,6 +41,8 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </StrictMode>,
 )

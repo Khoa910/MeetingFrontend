@@ -1,29 +1,26 @@
 import React, { useState } from 'react';
 
-const MeetingRegister = ({ onSubmit, onCancel }) => {
+const MeetingRegister = ({ employees = [], rooms = [], equipments = [], supportUnits = [], onSubmit, onCancel, editMeetingId = null }) => {
   const [formData, setFormData] = useState({
-    // Foreign Keys
-    Room: '',
-    Employee: 'NV001',
-    Unit: '',
-    Equipment: '',
-    
-    // Meeting Details
+    idRoom: '',
+    idEmployee: 'NV001', 
+    idUnit: '',
+    idEquipment: '',
     Event: '',
     Address: '',
     DateStart: '',
     DateEnd: '',
-    DateCreate: new Date().toISOString().split('T')[0],
+    DateCreate: '',
     MainManager: '',
     SupportManager: '',
     Attender: 0,
     Content: '',
     Note: '',
-    Status: 'pending',
+    StatusBooking: 'Pending', // ← Sửa từ Status thành StatusBooking
     Description: '',
     FileName: '',
-    FileLink: '',
-    IdeaDiscuss: ''
+    FilePath: '', // ← Sửa từ FileLink thành FilePath
+    IdeaDiscussion: '' // ← Sửa từ IdeaDiscuss thành IdeaDiscussion
   });
 
   const [errors, setErrors] = useState({});
@@ -612,6 +609,376 @@ const MeetingRegister = ({ onSubmit, onCancel }) => {
             </div>
           </div>
         </form>
+      </div>
+    </div>
+  );
+};
+
+export default MeetingRegister;
+
+import React, { useState, useEffect } from 'react';
+import { meetingAPI } from '../api/meetingAPI';
+
+const MeetingRegister = ({ 
+  employees = [], 
+  rooms = [], 
+  equipments = [], 
+  supportUnits = [], 
+  onSubmit, 
+  onCancel,
+  editMeetingId = null // Thêm prop cho chức năng edit
+}) => {
+  const [formData, setFormData] = useState({
+    idRoom: '',
+    idEmployee: 'NV001', 
+    idUnit: '',
+    idEquipment: '',
+    Event: '',
+    Address: '',
+    DateStart: '',
+    DateEnd: '',
+    DateCreate: '',
+    MainManager: '',
+    SupportManager: '',
+    Attender: 0,
+    Content: '',
+    Note: '',
+    StatusBooking: 'Pending',
+    Description: '',
+    FileName: '',
+    FilePath: '',
+    IdeaDiscussion: ''
+  });
+
+  const [errors, setErrors] = useState({});
+  const [activeTab, setActiveTab] = useState('basic');
+  const [loading, setLoading] = useState(false);
+  const [apiData, setApiData] = useState({
+    employees: [],
+    rooms: [],
+    equipments: [],
+    supportUnits: []
+  });
+
+  // Load data từ API khi component mount
+  useEffect(() => {
+    loadInitialData();
+    
+    // Nếu là edit mode, load meeting data
+    if (editMeetingId) {
+      loadMeetingData(editMeetingId);
+    }
+  }, [editMeetingId]);
+
+  // Load meeting data khi edit
+  const loadMeetingData = async (meetingId) => {
+    try {
+      setLoading(true);
+      const response = await meetingAPI.getById(meetingId);
+      const meeting = response.data;
+      
+      // Format dates for datetime-local input
+      const formatDateForInput = (dateString) => {
+        if (!dateString) return '';
+        const date = new Date(dateString);
+        return date.toISOString().slice(0, 16);
+      };
+
+      setFormData({
+        idRoom: meeting.idRoom || '',
+        idEmployee: meeting.idEmployee || 'NV001',
+        idUnit: meeting.idUnit || '',
+        idEquipment: meeting.idEquipment || '',
+        Event: meeting.Event || '',
+        Address: meeting.Address || '',
+        DateStart: formatDateForInput(meeting.DateStart),
+        DateEnd: formatDateForInput(meeting.DateEnd),
+        DateCreate: meeting.DateCreate || '',
+        MainManager: meeting.MainManager || '',
+        SupportManager: meeting.SupportManager || '',
+        Attender: meeting.Attender || 0,
+        Content: meeting.Content || '',
+        Note: meeting.Note || '',
+        StatusBooking: meeting.StatusBooking || 'Pending',
+        Description: meeting.Description || '',
+        FileName: meeting.FileName || '',
+        FilePath: meeting.FilePath || '',
+        IdeaDiscussion: meeting.IdeaDiscussion || ''
+      });
+    } catch (error) {
+      console.error('Error loading meeting data:', error);
+      alert('Không thể tải dữ liệu cuộc họp');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load initial data for dropdowns
+  const loadInitialData = async () => {
+    try {
+      setLoading(true);
+      
+      // Chỉ load nếu không được truyền qua props
+      const [employeesRes, roomsRes, equipmentsRes, supportUnitsRes] = await Promise.all([
+        employees.length === 0 ? meetingAPI.getEmployees() : Promise.resolve({ data: employees }),
+        rooms.length === 0 ? meetingAPI.getRooms() : Promise.resolve({ data: rooms }),
+        equipments.length === 0 ? meetingAPI.getEquipments() : Promise.resolve({ data: equipments }),
+        supportUnits.length === 0 ? meetingAPI.getSupportUnits() : Promise.resolve({ data: supportUnits })
+      ]);
+
+      setApiData({
+        employees: employeesRes.data || [],
+        rooms: roomsRes.data || [],
+        equipments: equipmentsRes.data || [],
+        supportUnits: supportUnitsRes.data || []
+      });
+    } catch (error) {
+      console.error('Error loading initial data:', error);
+      alert('Không thể tải dữ liệu khởi tạo');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: type === 'number' ? parseInt(value) || 0 : value
+    }));
+    
+    if (errors[name]) {
+      setErrors(prev => ({
+        ...prev,
+        [name]: ''
+      }));
+    }
+  };
+
+  const validateForm = () => {
+    const newErrors = {};
+    
+    if (!formData.Event.trim()) newErrors.Event = 'Tên sự kiện là bắt buộc';
+    if (!formData.Address.trim()) newErrors.Address = 'Địa chỉ là bắt buộc';
+    if (!formData.DateStart) newErrors.DateStart = 'Thời gian bắt đầu là bắt buộc';
+    if (!formData.DateEnd) newErrors.DateEnd = 'Thời gian kết thúc là bắt buộc';
+    if (new Date(formData.DateStart) >= new Date(formData.DateEnd)) {
+      newErrors.DateEnd = 'Thời gian kết thúc phải sau thời gian bắt đầu';
+    }
+    if (!formData.idRoom) newErrors.idRoom = 'Phòng họp là bắt buộc';
+    
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+    
+    try {
+      const submissionData = {
+        ...formData,
+        DateStart: new Date(formData.DateStart).toISOString(),
+        DateEnd: new Date(formData.DateEnd).toISOString(),
+        DateCreate: formData.DateCreate || new Date().toISOString(),
+        Attender: parseInt(formData.Attender) || 0
+      };
+
+      let response;
+      
+      if (editMeetingId) {
+        // Update existing meeting
+        response = await meetingAPI.update(editMeetingId, submissionData);
+        alert('Cập nhật lịch họp thành công!');
+      } else {
+        // Create new meeting
+        response = await meetingAPI.create(submissionData);
+        alert('Đăng ký lịch họp thành công!');
+      }
+
+      // Gọi callback từ parent component nếu có
+      if (onSubmit) {
+        onSubmit(response.data);
+      }
+      
+    } catch (error) {
+      console.error('Error submitting meeting:', error);
+      const errorMessage = error.response?.data?.message || 'Có lỗi xảy ra khi đăng ký lịch họp';
+      alert(errorMessage);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFileUpload = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData(prev => ({
+        ...prev,
+        FileName: file.name,
+        FilePath: URL.createObjectURL(file)
+      }));
+    }
+  };
+
+  const nextTab = (e) => {
+    e.preventDefault();
+    
+    const basicFields = ['Event', 'Address', 'DateStart', 'DateEnd', 'idRoom'];
+    const basicErrors = {};
+    
+    basicFields.forEach(field => {
+      if (!formData[field] || (typeof formData[field] === 'string' && !formData[field].trim())) {
+        basicErrors[field] = 'Trường này là bắt buộc';
+      }
+    });
+    
+    if (Object.keys(basicErrors).length === 0) {
+      setActiveTab('details');
+      setErrors({});
+    } else {
+      setErrors(basicErrors);
+    }
+  };
+
+  const prevTab = (e) => {
+    e.preventDefault();
+    setActiveTab('basic');
+  };
+
+  const handleCancel = (e) => {
+    e.preventDefault();
+    if (onCancel) {
+      onCancel();
+    }
+  };
+
+  const handleModalClick = (e) => {
+    e.stopPropagation();
+  };
+
+  // Sử dụng data từ API hoặc từ props
+  const displayData = {
+    employees: employees.length > 0 ? employees : apiData.employees,
+    rooms: rooms.length > 0 ? rooms : apiData.rooms,
+    equipments: equipments.length > 0 ? equipments : apiData.equipments,
+    supportUnits: supportUnits.length > 0 ? supportUnits : apiData.supportUnits
+  };
+
+  if (loading && editMeetingId) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50">
+        <div className="p-6 bg-white rounded-lg">
+          <div className="text-center">Đang tải dữ liệu...</div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div 
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black bg-opacity-50"
+      onClick={handleCancel}
+    >
+      <div 
+        className="w-full max-w-6xl bg-white rounded-lg shadow-lg max-h-[90vh] overflow-y-auto"
+        onClick={handleModalClick}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between p-6 border-b border-gray-200">
+          <h2 className="text-2xl font-bold text-gray-800">
+            {editMeetingId ? 'Chỉnh sửa lịch họp' : 'Đăng ký lịch họp mới'}
+          </h2>
+          <button
+            onClick={handleCancel}
+            className="p-2 text-gray-400 transition-colors rounded-full hover:text-gray-600 hover:bg-gray-100"
+            disabled={loading}
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Rest of your existing JSX remains the same, but update dropdowns */}
+        
+        {/* Ví dụ update dropdown cho Phòng họp */}
+        <div>
+          <label className="block mb-2 text-sm font-medium text-gray-700">
+            Phòng họp *
+          </label>
+          <select
+            name="idRoom"
+            value={formData.idRoom}
+            onChange={handleChange}
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 ${
+              errors.idRoom ? 'border-red-500' : 'border-gray-300'
+            }`}
+          >
+            <option value="">Chọn phòng họp</option>
+            {displayData.rooms.map(room => (
+              <option key={room.id} value={room.id}>
+                {room.name || room.roomName}
+              </option>
+            ))}
+          </select>
+          {errors.idRoom && (
+            <p className="mt-1 text-sm text-red-500">{errors.idRoom}</p>
+          )}
+        </div>
+
+        {/* Các dropdown khác cũng update tương tự */}
+
+        {/* Action Buttons */}
+        <div className="flex justify-between pt-6 mt-6 border-t border-gray-200">
+          <div>
+            {activeTab === 'details' && (
+              <button
+                type="button"
+                onClick={prevTab}
+                disabled={loading}
+                className="px-6 py-2 text-gray-700 transition-colors border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                ← Quay lại
+              </button>
+            )}
+          </div>
+          
+          <div className="flex space-x-4">
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={loading}
+              className="px-6 py-2 text-gray-700 transition-colors border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+            >
+              Hủy
+            </button>
+            
+            {activeTab === 'basic' ? (
+              <button
+                type="button"
+                onClick={nextTab}
+                disabled={loading}
+                className="px-6 py-2 text-white transition-colors bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50"
+              >
+                Tiếp theo →
+              </button>
+            ) : (
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-6 py-2 text-white transition-colors bg-green-600 rounded-lg hover:bg-green-700 disabled:opacity-50"
+              >
+                {loading ? 'Đang xử lý...' : (editMeetingId ? 'Cập nhật' : 'Đăng ký lịch họp')}
+              </button>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

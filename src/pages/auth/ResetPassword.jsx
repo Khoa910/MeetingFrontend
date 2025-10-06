@@ -74,7 +74,7 @@ const ResetPassword = () => {
   };
 
   const handleBackToLogin = () => {
-    navigate('/login');
+    navigate('/sign-in');
   };
 
   const getPasswordStrengthScore = () => {
@@ -99,7 +99,7 @@ const ResetPassword = () => {
 
   return (
     <div 
-      className="min-h-screen flex items-center justify-center p-4"
+      className="flex items-center justify-center min-h-screen p-4"
       style={{
         backgroundImage: `url(${LoginImage})`,
         backgroundSize: 'cover',
@@ -110,10 +110,10 @@ const ResetPassword = () => {
       <div className="w-full max-w-6xl bg-white/10 backdrop-blur-lg rounded-[40px] shadow-2xl border border-white/20 overflow-hidden flex">
         
         {/* Sidebar công ty - chiếm 1/3 */}
-        <div className="w-1/3 bg-gradient-to-br from-blue-600/90 to-purple-700/90 backdrop-blur-md p-8 flex flex-col justify-between text-white">
+        <div className="flex flex-col justify-between w-1/3 p-8 text-white bg-gradient-to-br from-blue-600/90 to-purple-700/90 backdrop-blur-md">
           <div>
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+            <div className="flex items-center mb-8 space-x-3">
+              <div className="flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl backdrop-blur-sm">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
                 </svg>
@@ -121,14 +121,14 @@ const ResetPassword = () => {
               <h1 className="text-2xl font-bold">TechCorp</h1>
             </div>
             
-            <h2 className="text-3xl font-bold mb-4">Đặt Lại Mật Khẩu</h2>
-            <p className="text-blue-100 leading-relaxed">
+            <h2 className="mb-4 text-3xl font-bold">Đặt Lại Mật Khẩu</h2>
+            <p className="leading-relaxed text-blue-100">
               {email && `Đang đặt lại mật khẩu cho: ${email}`}
               {!email && 'Tạo mật khẩu mới an toàn để bảo vệ tài khoản của bạn.'}
             </p>
           </div>
 
-          <div className="space-y-3 text-blue-200 text-sm">
+          <div className="space-y-3 text-sm text-blue-200">
             <div className="flex items-start space-x-2">
               <svg className="w-4 h-4 mt-0.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -151,23 +151,23 @@ const ResetPassword = () => {
         </div>
 
         {/* Phần form - chiếm 2/3 */}
-        <div className="w-2/3 p-8 flex items-center justify-center">
-          <div className="w-full max-w-md relative">
+        <div className="flex items-center justify-center w-2/3 p-8">
+          <div className="relative w-full max-w-md">
             
             {/* Background shapes */}
-            <div className="absolute -top-6 -left-6 w-16 h-16 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full opacity-70 animate-pulse"></div>
-            <div className="absolute -bottom-6 -right-6 w-12 h-12 bg-gradient-to-r from-pink-400 to-red-500 rounded-full opacity-70 animate-pulse"></div>
+            <div className="absolute w-16 h-16 rounded-full -top-6 -left-6 bg-gradient-to-r from-blue-400 to-purple-500 opacity-70 animate-pulse"></div>
+            <div className="absolute w-12 h-12 rounded-full -bottom-6 -right-6 bg-gradient-to-r from-pink-400 to-red-500 opacity-70 animate-pulse"></div>
             
             {/* Glass form container */}
-            <div className="relative bg-white/20 backdrop-blur-lg rounded-2xl shadow-xl border border-white/30">
+            <div className="relative border shadow-xl bg-white/20 backdrop-blur-lg rounded-2xl border-white/30">
               <div className="absolute inset-0 bg-gradient-to-br from-white/30 to-white/10 rounded-2xl"></div>
               
               <div className="relative z-10 p-8">
                 {!isSubmitted ? (
                   <>
-                    <div className="text-center mb-6">
+                    <div className="mb-6 text-center">
                       <h2 className="text-2xl font-bold text-gray-800">Đặt Lại Mật Khẩu</h2>
-                      <p className="text-gray-600 mt-1 text-sm">
+                      <p className="mt-1 text-sm text-gray-600">
                         {email ? `Tài khoản: ${email}` : 'Tạo mật khẩu mới cho tài khoản của bạn'}
                       </p>
                     </div>
@@ -181,18 +181,18 @@ const ResetPassword = () => {
                           value={formData.newPassword}
                           onChange={handleChange}
                           placeholder="Mật khẩu mới"
-                          className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm rounded-lg border border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 placeholder-gray-600 transition-all duration-300 pl-12 pr-12"
+                          className="w-full px-4 py-3 pl-12 pr-12 text-gray-800 placeholder-gray-600 transition-all duration-300 border rounded-lg bg-white/50 backdrop-blur-sm border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                           required
                         />
-                        <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <span className="absolute text-gray-500 transform -translate-y-1/2 left-4 top-1/2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                             <path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" />
                           </svg>
                         </span>
                         <button
                           type="button"
                           onClick={() => togglePasswordVisibility('newPassword')}
-                          className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors duration-300"
+                          className="absolute text-gray-500 transition-colors duration-300 transform -translate-y-1/2 right-4 top-1/2 hover:text-gray-700"
                         >
                           {showPassword.newPassword ? (
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -209,14 +209,14 @@ const ResetPassword = () => {
 
                       {/* Password Strength Indicator */}
                       {formData.newPassword && (
-                        <div className="bg-white/30 backdrop-blur-sm rounded-lg p-4 space-y-3">
-                          <div className="flex justify-between items-center">
+                        <div className="p-4 space-y-3 rounded-lg bg-white/30 backdrop-blur-sm">
+                          <div className="flex items-center justify-between">
                             <span className="text-sm font-medium text-gray-700">Độ mạnh mật khẩu:</span>
                             <span className={`text-sm font-bold ${getStrengthColor().replace('bg-', 'text-')}`}>
                               {getStrengthText()}
                             </span>
                           </div>
-                          <div className="w-full bg-gray-200 rounded-full h-2">
+                          <div className="w-full h-2 bg-gray-200 rounded-full">
                             <div 
                               className={`h-2 rounded-full transition-all duration-300 ${getStrengthColor()}`}
                               style={{ width: `${getPasswordStrengthScore()}%` }}
@@ -259,18 +259,18 @@ const ResetPassword = () => {
                           value={formData.confirmPassword}
                           onChange={handleChange}
                           placeholder="Xác nhận mật khẩu mới"
-                          className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm rounded-lg border border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 placeholder-gray-600 transition-all duration-300 pl-12 pr-12"
+                          className="w-full px-4 py-3 pl-12 pr-12 text-gray-800 placeholder-gray-600 transition-all duration-300 border rounded-lg bg-white/50 backdrop-blur-sm border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                           required
                         />
-                        <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <span className="absolute text-gray-500 transform -translate-y-1/2 left-4 top-1/2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                             <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
                           </svg>
                         </span>
                         <button
                           type="button"
                           onClick={() => togglePasswordVisibility('confirmPassword')}
-                          className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors duration-300"
+                          className="absolute text-gray-500 transition-colors duration-300 transform -translate-y-1/2 right-4 top-1/2 hover:text-gray-700"
                         >
                           {showPassword.confirmPassword ? (
                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -316,13 +316,13 @@ const ResetPassword = () => {
                   </>
                 ) : (
                   <div className="text-center">
-                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full">
                       <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
-                    <h3 className="text-xl font-bold text-gray-800 mb-2">Đặt lại mật khẩu thành công!</h3>
-                    <p className="text-gray-600 mb-6">
+                    <h3 className="mb-2 text-xl font-bold text-gray-800">Đặt lại mật khẩu thành công!</h3>
+                    <p className="mb-6 text-gray-600">
                       Mật khẩu cho tài khoản <strong>{email}</strong> đã được thay đổi thành công.
                     </p>
                     <button
@@ -339,7 +339,7 @@ const ResetPassword = () => {
                   <div className="mt-6 text-center">
                     <button
                       onClick={handleBackToLogin}
-                      className="text-blue-500 font-medium hover:text-blue-600 transition-colors duration-300 text-sm"
+                      className="text-sm font-medium text-blue-500 transition-colors duration-300 hover:text-blue-600"
                     >
                       ← Quay lại trang đăng nhập
                     </button>

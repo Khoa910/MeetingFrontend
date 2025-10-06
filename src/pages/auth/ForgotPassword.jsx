@@ -91,7 +91,7 @@ const ForgotPassword = () => {
   };
 
   const handleBackToLogin = () => {
-    window.history.back();
+    navigate('/sign-in');
   };
 
   const formatTime = (seconds) => {
@@ -123,7 +123,7 @@ const ForgotPassword = () => {
 
   return (
     <div 
-      className="min-h-screen flex items-center justify-center p-4"
+      className="flex items-center justify-center min-h-screen p-4"
       style={{
         backgroundImage: `url(${LoginImage})`,
         backgroundSize: 'cover',
@@ -134,10 +134,10 @@ const ForgotPassword = () => {
       <div className="w-full max-w-6xl bg-white/10 backdrop-blur-lg rounded-[40px] shadow-2xl border border-white/20 overflow-hidden flex">
         
         {/* Sidebar công ty - chiếm 1/3 */}
-        <div className="w-1/3 bg-gradient-to-br from-blue-600/90 to-purple-700/90 backdrop-blur-md p-8 flex flex-col justify-between text-white">
+        <div className="flex flex-col justify-between w-1/3 p-8 text-white bg-gradient-to-br from-blue-600/90 to-purple-700/90 backdrop-blur-md">
           <div>
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+            <div className="flex items-center mb-8 space-x-3">
+              <div className="flex items-center justify-center w-12 h-12 bg-white/20 rounded-xl backdrop-blur-sm">
                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
                 </svg>
@@ -145,19 +145,19 @@ const ForgotPassword = () => {
               <h1 className="text-2xl font-bold">TechCorp</h1>
             </div>
             
-            <h2 className="text-3xl font-bold mb-4">
+            <h2 className="mb-4 text-3xl font-bold">
               {currentStep === 1 && 'Khôi phục mật khẩu'}
               {currentStep === 2 && 'Xác thực mã bảo mật'}
               {currentStep === 3 && 'Xác thực thành công'}
             </h2>
-            <p className="text-blue-100 leading-relaxed">
+            <p className="leading-relaxed text-blue-100">
               {currentStep === 1 && 'Chúng tôi sẽ gửi mã xác thực 6 số đến email của bạn để đảm bảo tính bảo mật.'}
               {currentStep === 2 && 'Vui lòng nhập mã xác thực 6 số đã được gửi đến email của bạn.'}
               {currentStep === 3 && 'Xác thực thành công! Bạn có thể tiếp tục đặt lại mật khẩu mới.'}
             </p>
           </div>
 
-          <div className="space-y-2 text-blue-200 text-sm">
+          <div className="space-y-2 text-sm text-blue-200">
             {currentStep === 2 && (
               <>
                 <div className="flex items-center space-x-2">
@@ -194,24 +194,24 @@ const ForgotPassword = () => {
         </div>
 
         {/* Phần form - chiếm 2/3 */}
-        <div className="w-2/3 p-8 flex items-center justify-center">
-          <div className="w-full max-w-md relative">
+        <div className="flex items-center justify-center w-2/3 p-8">
+          <div className="relative w-full max-w-md">
             
             {/* Background shapes */}
-            <div className="absolute -top-6 -left-6 w-16 h-16 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full opacity-70 animate-pulse"></div>
-            <div className="absolute -bottom-6 -right-6 w-12 h-12 bg-gradient-to-r from-pink-400 to-red-500 rounded-full opacity-70 animate-pulse"></div>
+            <div className="absolute w-16 h-16 rounded-full -top-6 -left-6 bg-gradient-to-r from-blue-400 to-purple-500 opacity-70 animate-pulse"></div>
+            <div className="absolute w-12 h-12 rounded-full -bottom-6 -right-6 bg-gradient-to-r from-pink-400 to-red-500 opacity-70 animate-pulse"></div>
             
             {/* Glass form container */}
-            <div className="relative bg-white/20 backdrop-blur-lg rounded-2xl shadow-xl border border-white/30">
+            <div className="relative border shadow-xl bg-white/20 backdrop-blur-lg rounded-2xl border-white/30">
               <div className="absolute inset-0 bg-gradient-to-br from-white/30 to-white/10 rounded-2xl"></div>
               
               <div className="relative z-10 p-8">
                 {/* Step 1: Email Input */}
                 {currentStep === 1 && (
                   <>
-                    <div className="text-center mb-6">
+                    <div className="mb-6 text-center">
                       <h2 className="text-2xl font-bold text-gray-800">Quên Mật Khẩu</h2>
-                      <p className="text-gray-600 mt-1 text-sm">Nhập email để nhận mã xác thực</p>
+                      <p className="mt-1 text-sm text-gray-600">Nhập email để nhận mã xác thực</p>
                     </div>
                     
                     <form onSubmit={handleSubmitEmail} className="space-y-6">
@@ -221,11 +221,11 @@ const ForgotPassword = () => {
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="Email đăng ký tài khoản"
-                          className="w-full px-4 py-3 bg-white/50 backdrop-blur-sm rounded-lg border border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 placeholder-gray-600 transition-all duration-300 pl-12"
+                          className="w-full px-4 py-3 pl-12 text-gray-800 placeholder-gray-600 transition-all duration-300 border rounded-lg bg-white/50 backdrop-blur-sm border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                           required
                         />
-                        <span className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-500">
-                          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                        <span className="absolute text-gray-500 transform -translate-y-1/2 left-4 top-1/2">
+                          <svg xmlns="http://www.w3.org/2000/svg" className="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
                             <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
                             <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
                           </svg>
@@ -245,12 +245,12 @@ const ForgotPassword = () => {
                 {/* Step 2: Verification Code Input */}
                 {currentStep === 2 && (
                   <>
-                    <div className="text-center mb-6">
+                    <div className="mb-6 text-center">
                       <h2 className="text-2xl font-bold text-gray-800">Xác Thực Mã</h2>
-                      <p className="text-gray-600 mt-1 text-sm">
+                      <p className="mt-1 text-sm text-gray-600">
                         Nhập mã 6 số đã gửi đến <strong>{email}</strong>
                       </p>
-                      <div className="mt-2 text-sm text-orange-600 font-medium">
+                      <div className="mt-2 text-sm font-medium text-orange-600">
                         Thời gian còn lại: {formatTime(timer)}
                       </div>
                     </div>
@@ -267,7 +267,7 @@ const ForgotPassword = () => {
                             onKeyDown={(e) => handleKeyDown(index, e)}
                             onPaste={handlePaste}
                             maxLength={1}
-                            className="w-12 h-12 text-center text-xl font-bold bg-white/50 backdrop-blur-sm rounded-lg border border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent text-gray-800 transition-all duration-300"
+                            className="w-12 h-12 text-xl font-bold text-center text-gray-800 transition-all duration-300 border rounded-lg bg-white/50 backdrop-blur-sm border-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                             required
                           />
                         ))}
@@ -301,13 +301,13 @@ const ForgotPassword = () => {
                 {/* Step 3: Success */}
                 {currentStep === 3 && (
                   <div className="text-center">
-                    <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <div className="flex items-center justify-center w-20 h-20 mx-auto mb-4 bg-green-100 rounded-full">
                       <svg className="w-10 h-10 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     </div>
-                    <h3 className="text-xl font-bold text-gray-800 mb-2">Xác thực thành công!</h3>
-                    <p className="text-gray-600 mb-6">
+                    <h3 className="mb-2 text-xl font-bold text-gray-800">Xác thực thành công!</h3>
+                    <p className="mb-6 text-gray-600">
                       Email <strong>{email}</strong> đã được xác thực. Bạn có thể tiếp tục đặt lại mật khẩu.
                     </p>
                     
@@ -334,7 +334,7 @@ const ForgotPassword = () => {
                   <div className="mt-6 text-center">
                     <button
                       onClick={handleBackToLogin}
-                      className="text-blue-500 font-medium hover:text-blue-600 transition-colors duration-300 text-sm"
+                      className="text-sm font-medium text-blue-500 transition-colors duration-300 hover:text-blue-600"
                     >
                       ← Quay lại trang đăng nhập
                     </button>

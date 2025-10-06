@@ -1,6 +1,6 @@
 import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom"; // Thêm useNavigate
 
 export const StaggeredMenu = ({
   position = 'left',
@@ -20,6 +20,7 @@ export const StaggeredMenu = ({
 }) => {
   const [open, setOpen] = useState(false);
   const openRef = useRef(false);
+  const navigate = useNavigate(); // Thêm useNavigate hook
 
   const panelRef = useRef(null);
   const preLayersRef = useRef(null);
@@ -43,6 +44,29 @@ export const StaggeredMenu = ({
   const busyRef = useRef(false);
 
   const itemEntranceTweenRef = useRef(null);
+
+  // Hàm xử lý click item - QUAN TRỌNG: Thêm hàm này
+  const handleItemClick = useCallback((item) => {
+    // Gọi onClick nếu có
+    if (item.onClick) {
+      item.onClick();
+    }
+    
+    // Chuyển hướng đến link nếu có
+    if (item.link) {
+      navigate(item.link);
+    }
+    
+    // Đóng menu sau khi click
+    if (onMenuClose) {
+      onMenuClose();
+    }
+    
+    // Toggle menu state
+    if (openRef.current) {
+      toggleMenu();
+    }
+  }, [navigate, onMenuClose]);
 
   useLayoutEffect(() => {
     const ctx = gsap.context(() => {
@@ -335,7 +359,7 @@ export const StaggeredMenu = ({
             return arr.map((c, i) => (
               <div
                 key={i}
-                className="sm-prelayer absolute top-0 right-0 h-full w-full translate-x-0"
+                className="absolute top-0 right-0 w-full h-full translate-x-0 sm-prelayer"
                 style={{ background: c }}
               />
             ));
@@ -347,6 +371,7 @@ export const StaggeredMenu = ({
           aria-label="Main navigation header"
         >
 
+          <div className="flex items-center p-2 pl-4 bg-blue-500 rounded-full">
           <button
             ref={toggleBtnRef}
             className="sm-toggle relative inline-flex items-center gap-[0.3rem] bg-transparent border-0 cursor-pointer text-[#e9e9ef] font-medium leading-none overflow-visible pointer-events-auto"
@@ -361,7 +386,7 @@ export const StaggeredMenu = ({
               className="sm-toggle-textWrap relative inline-block h-[1em] overflow-hidden whitespace-nowrap w-[var(--sm-toggle-width,auto)] min-w-[var(--sm-toggle-width,auto)]"
               aria-hidden="true"
             >
-              <span ref={textInnerRef} className="sm-toggle-textInner flex flex-col leading-none">
+              <span ref={textInnerRef} className="flex flex-col leading-none sm-toggle-textInner">
                 {textLines.map((l, i) => (
                   <span className="sm-toggle-line block h-[1em] leading-none" key={i}>
                     {l}
@@ -385,6 +410,7 @@ export const StaggeredMenu = ({
               />
             </span>
           </button>
+          </div>
         </header>
 
         <aside
@@ -394,28 +420,30 @@ export const StaggeredMenu = ({
           style={{ WebkitBackdropFilter: 'blur(12px)' }}
           aria-hidden={!open}
         >
-          <div className="sm-panel-inner flex-1 flex flex-col gap-5">
+          <div className="flex flex-col flex-1 gap-5 sm-panel-inner">
             <ul
-              className="sm-panel-list list-none m-0 p-0 flex flex-col gap-2"
+              className="flex flex-col gap-2 p-0 m-0 list-none sm-panel-list"
               role="list"
               data-numbering={displayItemNumbering || undefined}
             >
               {items && items.length ? (
                 items.map((it, idx) => (
-                    <li className="sm-panel-itemWrap relative overflow-hidden leading-none flex items-center gap-2" key={it.label + idx}>
-                        <Link to={it.link}
+                    <li className="relative flex items-center gap-2 overflow-hidden leading-none sm-panel-itemWrap" key={it.label + idx}>
+                        {/* Sửa: Thay Link bằng button/span và thêm onClick */}
+                        <span
                             className="sm-panel-item relative text-black font-semibold text-[4rem] cursor-pointer leading-none tracking-[-2px] uppercase transition-[background,color] duration-150 ease-linear inline-block no-underline pr-[1.4em]"
                             aria-label={it.ariaLabel}
                             data-index={idx + 1}
+                            onClick={() => handleItemClick(it)} // Thêm onClick
                         >
                             <span className="sm-panel-itemLabel inline-block [transform-origin:50%_100%] will-change-transform">
                                 {it.label}
                             </span>
-                        </Link>
+                        </span>
                     </li>
                 ))
               ) : (
-                <li className="sm-panel-itemWrap relative overflow-hidden leading-none" aria-hidden="true">
+                <li className="relative overflow-hidden leading-none sm-panel-itemWrap" aria-hidden="true">
                   <span className="sm-panel-item relative text-black font-semibold text-[4rem] cursor-pointer leading-none tracking-[-2px] uppercase transition-[background,color] duration-150 ease-linear inline-block no-underline pr-[1.4em]">
                     <span className="sm-panel-itemLabel inline-block [transform-origin:50%_100%] will-change-transform">
                       No items
@@ -426,19 +454,21 @@ export const StaggeredMenu = ({
             </ul>
 
             {displaySocials && socialItems && socialItems.length > 0 && (
-              <div className="sm-socials mt-auto pt-8 flex flex-col gap-3" aria-label="Social links">
-                <h3 className="sm-socials-title m-0 text-base font-medium [color:var(--sm-accent,#ff0000)]">Lê Thanh Tâm</h3>
+              <div className="flex flex-col gap-3 pt-8 mt-auto sm-socials" aria-label="Social links">
+                <h3 className="sm-socials-title m-0 text-base font-medium [color:var(--sm-accent,#ff0000)]">Cài đặt</h3>
                 <ul
-                  className="sm-socials-list list-none m-0 p-0 flex flex-row items-center gap-4 flex-wrap"
+                  className="flex flex-row flex-wrap items-center gap-4 p-0 m-0 list-none sm-socials-list"
                   role="list"
                 >
                   {socialItems.map((s, i) => (
                     <li key={s.label + i} className="sm-socials-item">
-                      <Link to={s.link}
-                        className="sm-socials-link text-[1.2rem] font-medium text-[#111] no-underline relative inline-block py-[2px] transition-[color,opacity] duration-300 ease-linear"
+                      {/* Sửa: Thay Link bằng button/span và thêm onClick */}
+                      <span
+                        className="sm-socials-link text-[1.2rem] font-medium text-[#111] no-underline relative inline-block py-[2px] transition-[color,opacity] duration-300 ease-linear cursor-pointer"
+                        onClick={() => handleItemClick(s)} // Thêm onClick
                       >
                         {s.label}
-                      </Link>
+                      </span>
                     </li>
                   ))}
                 </ul>

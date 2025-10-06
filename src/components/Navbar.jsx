@@ -1,18 +1,28 @@
 import StaggeredMenu from './StaggeredMenu';
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAuth } from "../services/AuthContext";
+import { useLocation } from "react-router-dom";
 
 const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
-    const menuItems = [
+    const { user, logout } = useAuth();
+    const location = useLocation();
+
+    const menuItems = user ? [
         { label: 'Danh sách lịch họp', ariaLabel: 'Go to home page', link: '/' },
         { label: 'Lịch họp đã xác nhận', ariaLabel: 'Learn about us', link: '/about' },
-        { label: 'Login', ariaLabel: 'Get in touch', link: '/contact' }
-    ];
+    ] : [];
 
-        const loginItems = [
-        { label: 'Thông tin tài khoản', link: '/profile' },
-        { label: 'Đăng xuất', link: '/login' }
-    ];
+        const loginItems = user ? [
+        { label: `${user.nameEmployee}`, link: '/profile' },
+        { label: 'Đăng xuất',
+            link: 'sign-in',
+            onClick: () => {
+                logout();
+                setIsMenuOpen(false);
+            }
+        }
+    ]: [];
 
     return (
         <div className={`fixed top-0 left-0 right-0 h-screen flex items-center justify-between px-4 shadow z-50 ${isMenuOpen ? 'w-screen' : 'w-0'}`}>
@@ -27,8 +37,8 @@ const Navbar = () => {
                 changeMenuColorOnOpen={true}
                 colors={['#B19EEF', '#5227FF']}
                 accentColor="#ff6b6b"
-                onMenuOpen={() => console.log('Menu opened')}
-                onMenuClose={() => console.log('Menu closed')}
+                onMenuOpen={() => setIsMenuOpen(true)}
+                onMenuClose={() => setIsMenuOpen(false)}
             />
         </div>
     );

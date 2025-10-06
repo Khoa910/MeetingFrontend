@@ -1,105 +1,76 @@
 import React, { useState, useEffect } from 'react';
 import * as XLSX from 'xlsx';
 import MeetingTable from '../components/MeetingTable';
-import MeetingRegister from './MeetingRegister';
+import MeetingRegister from '../components/MeetingRegister';
+import { meetingAPI, employeeAPI, roomAPI, equipmentAPI, supportUnitAPI } from '../services/Api';
 
 const HomePage = () => {
-  // State cho danh sách lịch họp và bản sao để tìm kiếm
   const [meetings, setMeetings] = useState([]);
   const [filteredMeetings, setFilteredMeetings] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState('all'); // 'all', 'history'
+  const [activeTab, setActiveTab] = useState('all');
+  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [employees, setEmployees] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [equipments, setEquipments] = useState([]);
+  const [supportUnits, setSupportUnits] = useState([]);
 
-  // Dữ liệu mẫu - tất cả lịch họp
-  const sampleMeetings = [
-    {
-      id: 1,
-      title: 'Họp triển khai dự án mới',
-      date: '2024-01-15',
-      time: '09:00',
-      location: 'Phòng họp A',
-      participants: 'Nguyễn Văn A, Trần Thị B',
-      status: 'Sắp diễn ra',
-      type: 'upcoming',
-      registered: true
-    },
-    {
-      id: 2,
-      title: 'Họp đánh giá quý',
-      date: '2024-01-10',
-      time: '14:00',
-      location: 'Phòng họp B',
-      participants: 'Lê Văn C, Phạm Thị D',
-      status: 'Đã kết thúc',
-      type: 'past',
-      registered: true
-    },
-    {
-      id: 3,
-      title: 'Training kỹ năng mềm',
-      date: '2024-01-20',
-      time: '10:30',
-      location: 'Phòng đào tạo',
-      participants: 'Toàn bộ nhân viên',
-      status: 'Sắp diễn ra',
-      type: 'upcoming',
-      registered: false
-    },
-    {
-      id: 4,
-      title: 'Họp với đối tác',
-      date: '2024-01-25',
-      time: '15:00',
-      location: 'Phòng họp C',
-      participants: 'Giám đốc, Trưởng phòng KD',
-      status: 'Sắp diễn ra',
-      type: 'upcoming',
-      registered: true
-    },
-    {
-      id: 5,
-      title: 'Họp tổng kết tháng',
-      date: '2024-01-05',
-      time: '13:30',
-      location: 'Phòng họp A',
-      participants: 'Trưởng các phòng ban',
-      status: 'Đã kết thúc',
-      type: 'past',
-      registered: true
-    },
-    {
-      id: 6,
-      title: 'Đào tạo sản phẩm mới',
-      date: '2024-01-30',
-      time: '08:30',
-      location: 'Phòng đào tạo',
-      participants: 'Nhân viên kinh doanh',
-      status: 'Sắp diễn ra',
-      type: 'upcoming',
-      registered: false
-    }
-  ];
-
-  // Khởi tạo dữ liệu
+  // Debug
   useEffect(() => {
-    setMeetings(sampleMeetings);
-    setFilteredMeetings(sampleMeetings);
+    //console.log('Meetings:', meetings);
+    //console.log('Filtered meetings:', filteredMeetings);
+  }, [meetings, filteredMeetings]);
+
+  // Load dữ liệu từ API
+  useEffect(() => {
+    loadAllData();
   }, []);
 
-  // Lọc dữ liệu theo tab
+  const loadAllData = async () => {
+    try {
+      setLoading(true);
+      const meetingsRes = await meetingAPI.getAll();
+      //console.log('Meetings API response:', meetingsRes);
+      
+      setMeetings(meetingsRes.data || []);
+      
+      // Load other data nếu cần
+      // const [employeesRes, roomsRes, equipmentsRes, unitsRes] = await Promise.all([
+      //   employeeAPI.getAll(),
+      //   roomAPI.getAll(), 
+      //   equipmentAPI.getAll(),
+      //   supportUnitAPI.getAll()
+      // ]);
+      
+      // setEmployees(employeesRes.data);
+      // setRooms(roomsRes.data);
+      // setEquipments(equipmentsRes.data);
+      // setSupportUnits(unitsRes.data);
+      
+    } catch (error) {
+      console.error('Error loading data:', error);
+      console.error('Error details:', error.response);
+      alert('Lỗi khi tải dữ liệu: ' + (error.message || 'Unknown error'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Lọc dữ liệu theo tab và search term
   useEffect(() => {
     let filtered = meetings;
     
     if (activeTab === 'history') {
-      filtered = meetings.filter(meeting => meeting.registered);
+      filtered = meetings.filter(meeting => meeting.statusBooking === 'Confirmed');
     }
     
     if (searchTerm) {
       filtered = filtered.filter(meeting =>
-        meeting.title.toLowerCase().includes(searchTerm) ||
-        meeting.location.toLowerCase().includes(searchTerm) ||
-        meeting.participants.toLowerCase().includes(searchTerm) ||
-        meeting.status.toLowerCase().includes(searchTerm)
+        meeting.event?.toLowerCase().includes(searchTerm) ||
+        meeting.address?.toLowerCase().includes(searchTerm) ||
+        meeting.mainManager?.toLowerCase().includes(searchTerm) ||
+        meeting.statusBooking?.toLowerCase().includes(searchTerm)
       );
     }
     
@@ -113,53 +84,145 @@ const HomePage = () => {
 
   // Hàm xuất Excel
   const exportToExcel = () => {
-    // Chuẩn bị dữ liệu cho Excel
-    const excelData = filteredMeetings.map(meeting => ({
-      'Tiêu đề': meeting.title,
-      'Ngày': meeting.date,
-      'Giờ': meeting.time,
-      'Địa điểm': meeting.location,
-      'Người tham gia': meeting.participants,
-      'Trạng thái': meeting.status,
-      'Đã đăng ký': meeting.registered ? 'Có' : 'Không'
-    }));
+    try {
+      if (filteredMeetings.length === 0) {
+        alert('Không có dữ liệu để xuất');
+        return;
+      }
 
-    // Tạo worksheet
-    const ws = XLSX.utils.json_to_sheet(excelData);
-    
-    // Tạo workbook
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Lịch họp');
-    
-    // Xuất file
-    XLSX.writeFile(wb, 'lich_hop.xlsx');
+      const excelData = filteredMeetings.map(meeting => ({
+        'Tiêu đề': meeting.event || '',
+        'Ngày bắt đầu': meeting.dateStart ? new Date(meeting.dateStart).toLocaleDateString('vi-VN') : '',
+        'Giờ bắt đầu': meeting.dateStart ? new Date(meeting.dateStart).toLocaleTimeString('vi-VN') : '',
+        'Địa điểm': meeting.address || '',
+        'Quản lý chính': meeting.mainManager || '',
+        'Số người tham dự': meeting.attender || 0,
+        'Trạng thái': meeting.statusBooking || ''
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(excelData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Lịch họp');
+      XLSX.writeFile(wb, `lich_hop_${new Date().toISOString().split('T')[0]}.xlsx`);
+    } catch (error) {
+      console.error('Error exporting to Excel:', error);
+      alert('Lỗi khi xuất file Excel');
+    }
   };
 
-  // Hàm đăng ký/hủy đăng ký lịch họp
-  const toggleRegistration = (meetingId) => {
-    setMeetings(prevMeetings => 
-      prevMeetings.map(meeting => 
-        meeting.id === meetingId 
-          ? { ...meeting, registered: !meeting.registered }
-          : meeting
-      )
-    );
+  // Hàm thêm meeting mới
+  const handleSubmit = async (formData) => {
+    try {
+      console.log('Submitting data:', formData);
+      
+      const submitData = {
+        idMeeting: `MTG${Date.now()}${Math.floor(Math.random() * 1000)}`,
+        idRoom: formData.idRoom,
+        idEmployee: formData.idEmployee,
+        idUnit: formData.idUnit,
+        idEquipment: formData.idEquipment,
+        Event: formData.Event,
+        Address: formData.Address,
+        DateStart: new Date(formData.DateStart).toISOString(),
+        DateEnd: new Date(formData.DateEnd).toISOString(),
+        DateCreate: new Date().toISOString(),
+        MainManager: formData.MainManager,
+        SupportManager: formData.SupportManager,
+        Attender: formData.Attender,
+        Content: formData.Content,
+        Note: formData.Note,
+        StatusBooking: formData.StatusBooking,
+        Description: formData.Description,
+        FileName: formData.FileName,
+        FilePath: formData.FilePath,
+        IdeaDiscussion: formData.IdeaDiscussion
+      };
+
+      await meetingAPI.create(submitData);
+      alert('Thêm lịch họp thành công!');
+      setShowForm(false);
+      loadAllData();
+    } catch (error) {
+      console.error('Error creating meeting:', error);
+      alert('Lỗi khi thêm lịch họp: ' + (error.response?.data?.message || error.message));
+    }
   };
 
-  const [showForm, setShowForm] = useState(false);
-
-  const handleSubmit = (formData) => {
-    console.log('Form data:', formData);
-    // Gửi dữ liệu lên server
-    setShowForm(false);
+  // Hàm xóa meeting
+  const handleDeleteMeeting = async (meetingId) => {
+    if (window.confirm('Bạn có chắc chắn muốn xóa lịch họp này?')) {
+      try {
+        await meetingAPI.delete(meetingId);
+        alert('Xóa lịch họp thành công!');
+        loadAllData();
+      } catch (error) {
+        console.error('Error deleting meeting:', error);
+        alert('Lỗi khi xóa lịch họp');
+      }
+    }
   };
 
   const handleCancel = () => {
     setShowForm(false);
   };
 
+  // Format dữ liệu cho MeetingTable
+  const formatMeetingsForTable = (meetings) => {
+    return meetings.map(meeting => ({
+      // Core fields for table display
+      id: meeting.idMeeting,
+      title: meeting.event,           // ← từ meeting.event (lowercase)
+      event: meeting.event,           // ← từ meeting.event (lowercase)
+      datestart: meeting.dateStart,   // ← từ meeting.dateStart (lowercase)
+      dateend: meeting.dateEnd,       // ← từ meeting.dateEnd (lowercase)
+      location: meeting.address,      // ← từ meeting.address (lowercase)
+      participants: meeting.attender, // ← từ meeting.attender (lowercase)
+      status: meeting.statusBooking,  // ← từ meeting.statusBooking (camelCase)
+      
+      // Additional fields for display
+      mainManager: meeting.mainManager,
+      supportManager: meeting.supportManager,
+      content: meeting.content,
+      note: meeting.note,
+      description: meeting.description,
+      
+      // Related data from nested objects
+      roomName: meeting.room?.nameRoom || 'N/A',
+      employeeName: meeting.employee?.nameEmployee || 'N/A',
+      unitName: meeting.supportUnit?.nameUnit || 'N/A',
+      equipmentName: meeting.equipment?.nameEquipment || 'N/A',
+      
+      // Calculated fields
+      type: meeting.dateEnd && new Date(meeting.dateEnd) > new Date() ? 'upcoming' : 'past',
+      registered: meeting.statusBooking === 'Confirmed',
+      
+      // File and discussion
+      fileName: meeting.fileName,
+      filePath: meeting.filePath,
+      ideaDiscussion: meeting.ideaDiscussion,
+      
+      // Date info
+      dateCreate: meeting.dateCreate,
+      
+      // Keep original data
+      rawData: meeting
+    }));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen p-6 bg-gray-50">
+        <div className="mx-auto max-w-7xl">
+          <div className="flex items-center justify-center py-12">
+            <div className="text-lg text-gray-600">Đang tải dữ liệu...</div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen p-6 bg-gray-50">
+    <div className="min-h-screen p-6 pt-20 bg-gray-50">
       <div className="mx-auto max-w-7xl">
         <h1 className="mb-8 text-3xl font-bold text-gray-900">Quản lý lịch họp</h1>
         
@@ -175,7 +238,7 @@ const HomePage = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                Xem tất cả lịch họp
+                Xem tất cả lịch họp ({meetings.length})
               </button>
               <button
                 onClick={() => setActiveTab('history')}
@@ -185,7 +248,7 @@ const HomePage = () => {
                     : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
                 }`}
               >
-                Lịch sử lịch họp đăng ký
+                Lịch sử lịch họp đã xác nhận
               </button>
             </nav>
           </div>
@@ -198,49 +261,54 @@ const HomePage = () => {
             <div className="flex-1 w-full sm:max-w-md">
               <input
                 type="text"
-                placeholder="Tìm kiếm theo tiêu đề, địa điểm, người tham gia..."
+                placeholder="Tìm kiếm theo tiêu đề, địa điểm, quản lý, trạng thái..."
                 value={searchTerm}
                 onChange={handleSearch}
                 className="w-full px-4 py-2 transition-colors border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
               />
             </div>
             <div className="flex items-center gap-4">  
-              {/* Nút xuất Excel */}
               <button
                 onClick={exportToExcel}
-                className="flex items-center gap-2 px-4 py-2 font-medium text-white transition-colors bg-green-600 rounded-lg hover:bg-green-700"
+                disabled={filteredMeetings.length === 0}
+                className="flex items-center gap-2 px-4 py-2 font-medium text-white transition-colors bg-green-600 rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed"
               >
                 <span>📊</span>
                 Xuất Excel
               </button>
-              <div>
-                <button 
-                  className="flex items-center justify-center w-32 h-12 text-white transition bg-blue-500 rounded-full hover:bg-blue-600"
-                  onClick={() => setShowForm(true)}>
-                    Thêm lịch họp
-                </button>
-                {showForm && (
-                  <MeetingRegister
-                    onSubmit={handleSubmit}
-                    onCancel={handleCancel}
-                  />
-                )}
-              </div>
+              <button 
+                className="flex items-center justify-center w-32 h-12 text-white transition bg-blue-500 rounded-full hover:bg-blue-600"
+                onClick={() => setShowForm(true)}
+              >
+                Thêm lịch họp
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Sử dụng MeetingTable component */}
+        {/* Form đăng ký meeting */}
+        {showForm && (
+          <MeetingRegister
+            employees={employees}
+            rooms={rooms}
+            equipments={equipments}
+            supportUnits={supportUnits}
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
+          />
+        )}
+
+        {/* Meeting Table */}
         <MeetingTable 
-          meetings={filteredMeetings}
-          onToggleRegistration={toggleRegistration}
+          meetings={formatMeetingsForTable(filteredMeetings)}
+          onDeleteMeeting={handleDeleteMeeting}
           showActions={activeTab === 'all'}
         />
 
         {/* Thông tin số lượng */}
         <div className="mt-4 text-sm text-gray-600">
           Hiển thị {filteredMeetings.length} / {meetings.length} lịch họp
-          {activeTab === 'history' && ' (đã đăng ký)'}
+          {activeTab === 'history' && ' (đã xác nhận)'}
         </div>
       </div>
     </div>
